@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th = "www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>EMP</title>
+</head>
+<body>
+<table>
+    <thead>
+    <th>No</th>
+    <th>Name</th>
+    <th>IMG URL</th>
+    <th>Image</th>
+    </thead>
+    <tbody>
+    <tr>
+        <td th:text="${emp.empno}"></td>
+        <td th:text="${emp.ename}"></td>
+        <td th:text="${emp.imgUrl}"></td>
+        <td><img style="width:1.5cm;" th:src="@{${emp.imgUrl}}"/></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

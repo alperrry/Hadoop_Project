@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Home</title>
+</head>
+<body>
+<table>
+    <thead>
+    <th>IMAGE</th>
+    <th>EMPNO</th>
+    <th>ENAME</th>
+    <th>JOB</th>
+    <th>MGR</th>
+    <th>HIREDATE</th>
+    <th>SAL</th>
+    <th>COMM</th>
+    <th>DEPT</th>
+    </thead>
+    <tbody>
+    <tr th:each="e:${emps}">
+        <td><img style="width:1.5cm;" th:src="@{${e.imgUrl}}"/></td>
+        <td th:text="${e.empno}"></td>
+        <td th:text="${e.ename}"></td>
+        <td th:text="${e.job}"></td>
+        <td th:text="${e.mgr}"></td>
+        <td th:text="${e.hiredate}"></td>
+        <td th:text="${e.sal}"></td>
+        <td th:text="${e.comm}"></td>
+        <td th:text="${e.deptno}"></td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>
