@@ -34,14 +34,14 @@ public class EmpService {
         model.addAttribute("emps", emps);
         return "index";}
 
-    @Cacheable(value = "emp", key = "#empno")
-    public String GetempById(@PathVariable Integer id, Model model) {
-        Optional<Emp> emp = empRepository.findById(id);
+
+    public String GetempById(@PathVariable Integer empno, Model model) {
+        Optional<Emp> emp = empRepository.findById(empno);
         emp.ifPresent(e -> e.setImgUrl("http://localhost:9870/webhdfs/v1/user/hadoop/images/" + e.getImgUrl() + "?op=OPEN"));
         emp.ifPresent(e -> model.addAttribute("emp", e));
         return "emp";
     }
-    @CachePut(value = "emp", key = "#emp.empno")
+
     public String addEmp(@ModelAttribute("emp") Emp emp, @RequestParam("img") MultipartFile file) {
         String fname = file.getOriginalFilename();
         Configuration conf = new Configuration();

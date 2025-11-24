@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'org.springframework.boot' version '3.5.7'
-    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.springframework.boot' version '2.7.18'
+    id 'io.spring.dependency-management' version '1.1.0'
 }
 
 group = 'com.sau'
@@ -9,15 +9,8 @@ version = '0.0.1-SNAPSHOT'
 description = 'hdfs'
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
-
-configurations {
-    compileOnly {
-        extendsFrom annotationProcessor
-    }
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
 }
 
 repositories {
@@ -25,17 +18,59 @@ repositories {
 }
 
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    // ---------- SPRING ----------
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-    compileOnly 'org.projectlombok:lombok'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    // ---------- DATABASE ----------
     runtimeOnly 'com.mysql:mysql-connector-j'
+
+    // ---------- LOMBOK ----------
+    compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'
+
+    // ---------- SPARK 3.5.1 ----------
+    implementation "org.apache.spark:spark-core_2.12:3.5.1"
+    implementation "org.apache.spark:spark-sql_2.12:3.5.1"
+    implementation "org.apache.spark:spark-streaming_2.12:3.5.1"
+
+    // ---------- HADOOP 3.3.6 ----------
+    implementation("org.apache.hadoop:hadoop-client:3.3.6") {
+        exclude group: 'org.slf4j'
+    }
+
+    // ---------- CASSANDRA CONNECTOR (STABLE) ----------
+    implementation "com.datastax.spark:spark-cassandra-connector_2.12:3.2.0"
+
+    // ---------- KAFKA ----------
+    implementation 'org.apache.kafka:kafka-clients:3.5.0'
+
+    // ---------- SCALA ----------
+    implementation "org.scala-lang:scala-library:2.12.18"
+
+    // ---------- TEST ----------
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    // https://mvnrepository.com/artifact/org.apache.hadoop/hadoop-client
-    implementation("org.apache.hadoop:hadoop-client:3.4.1")
 }
-tasks.named('test') {
-    useJUnitPlatform()
+
+configurations {
+    all {
+        // spark + spring SLF4J conflict çözümü
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'org.slf4j', module: 'slf4j-simple'
+        exclude group: 'ch.qos.logback', module: 'logback-classic'
+    }
+}
+
+// Spark'ın kendi logging'i çalışsın
+dependencies {
+    implementation "org.slf4j:slf4j-api:1.7.36"
+    implementation "org.slf4j:slf4j-log4j12:1.7.36"
+}
+
+// main class
+springBoot {
+    mainClass = 'com.sau.hdfs.HdfsApplication'
 }

@@ -1,7 +1,6 @@
 package com.sau.hdfs.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import javax.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,6 +20,10 @@ public class Emp {
     private Date hiredate;
     private Integer sal;
     private Integer comm;
-    private Integer deptno;
     private String imgUrl;
+
+
+    @ManyToOne
+    @JoinColumn(name = "deptno")
+    private Dept dept;
 }
