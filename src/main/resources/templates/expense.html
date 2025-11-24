@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Expense History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f5f6fa; }
+        .loading { display: none; }
+    </style>
+</head>
+<body>
+<div class="container mt-5">
+    <a href="/" class="btn btn-secondary mb-3">← Back</a>
+    <div class="card shadow p-4">
+        <h2 class="mb-4 text-center">Expense History</h2>
+        <h4>Employee No: <span th:text="${empno}"></span></h4>
+
+        <div id="loading" class="loading text-center">
+            <div class="spinner-border" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+
+        <div id="content" style="display:none;">
+            <div class="alert alert-primary mt-3">
+                <h4>Total Expense: <span id="totalExpense">-</span> ₺</h4>
+            </div>
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                <tr>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Type</th>
+                    <th>Count</th>
+                    <th>Payment</th>
+                </tr>
+                </thead>
+                <tbody id="expenseTableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="error" class="alert alert-danger" style="display:none;">
+            <strong>Error:</strong> <span id="errorMessage"></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const empno = /*[[${empno}]]*/ 0;
+
+    document.getElementById("loading").style.display = "block";
+
+    fetch(`/expense/api/${empno}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("API Response:", data);
+
+            document.getElementById("loading").style.display = "none";
+
+            document.getElementById("totalExpense").innerText =
+                data.total_expense.toFixed(2);
+
+            let html = "";
+            if (data.expenses && data.expenses.length > 0) {
+                data.expenses.forEach(exp => {
+                    html += `
+                        <tr>
+                            <td>${exp.datetime || '-'}</td>
+                            <td>${exp.description || '-'}</td>
+                            <td>${exp.type || '-'}</td>
+                            <td>${exp.count || 0}</td>
+                            <td>${(exp.payment || 0).toFixed(2)} ₺</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                html = "<tr><td colspan='5' class='text-center'>No expenses found</td></tr>";
+            }
+
+            document.getElementById("expenseTableBody").innerHTML = html;
+            document.getElementById("content").style.display = "block";
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("error").style.display = "block";
+            document.getElementById("errorMessage").innerText = error.message;
+        });
+</script>
+
+</body>
+</html>
