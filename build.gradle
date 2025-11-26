@@ -1,16 +1,23 @@
 plugins {
     id 'java'
     id 'org.springframework.boot' version '2.7.18'
-    id 'io.spring.dependency-management' version '1.1.0'
+    id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'com.sau'
+group = 'org.example'
 version = '0.0.1-SNAPSHOT'
 description = 'hdfs'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(11)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
 }
 
 repositories {
@@ -18,59 +25,56 @@ repositories {
 }
 
 dependencies {
-
-    // ---------- SPRING ----------
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation('org.apache.hadoop:hadoop-common:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
 
-    // ---------- DATABASE ----------
-    runtimeOnly 'com.mysql:mysql-connector-j'
+    implementation('org.apache.hadoop:hadoop-hdfs:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
 
-    // ---------- LOMBOK ----------
-    compileOnly 'org.projectlombok:lombok'
-    annotationProcessor 'org.projectlombok:lombok'
+    implementation('org.apache.hadoop:hadoop-mapreduce-client-core:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
 
-    // ---------- SPARK 3.5.1 ----------
-    implementation "org.apache.spark:spark-core_2.12:3.5.1"
-    implementation "org.apache.spark:spark-sql_2.12:3.5.1"
-    implementation "org.apache.spark:spark-streaming_2.12:3.5.1"
+    implementation('org.apache.hadoop:hadoop-mapreduce-client-jobclient:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
 
-    // ---------- HADOOP 3.3.6 ----------
-    implementation("org.apache.hadoop:hadoop-client:3.3.6") {
+    implementation('org.apache.hadoop:hadoop-yarn-common:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+// Spark Cassandra connector
+    implementation 'com.datastax.spark:spark-cassandra-connector_2.12:3.5.0'
+
+    implementation('org.apache.hadoop:hadoop-yarn-api:3.3.6') {
+        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
+        exclude group: 'commons-logging', module: 'commons-logging'
+    }
+    implementation('org.apache.spark:spark-core_2.12:3.5.1') {
         exclude group: 'org.slf4j'
     }
-
-    // ---------- CASSANDRA CONNECTOR (STABLE) ----------
-    implementation "com.datastax.spark:spark-cassandra-connector_2.12:3.2.0"
-
-    // ---------- KAFKA ----------
-    implementation 'org.apache.kafka:kafka-clients:3.5.0'
-
-    // ---------- SCALA ----------
-    implementation "org.scala-lang:scala-library:2.12.18"
-
-    // ---------- TEST ----------
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-}
-
-configurations {
-    all {
-        // spark + spring SLF4J conflict çözümü
-        exclude group: 'org.slf4j', module: 'slf4j-reload4j'
-        exclude group: 'org.slf4j', module: 'slf4j-simple'
-        exclude group: 'ch.qos.logback', module: 'logback-classic'
+    implementation('org.apache.spark:spark-sql_2.12:3.5.1') {
+        exclude group: 'org.slf4j'
     }
+    implementation 'com.datastax.spark:spark-cassandra-connector_2.12:3.5.0'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    compileOnly 'org.projectlombok:lombok'
+    runtimeOnly 'com.mysql:mysql-connector-j'
+    annotationProcessor 'org.projectlombok:lombok'
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// Spark'ın kendi logging'i çalışsın
-dependencies {
-    implementation "org.slf4j:slf4j-api:1.7.36"
-    implementation "org.slf4j:slf4j-log4j12:1.7.36"
-}
 
-// main class
-springBoot {
-    mainClass = 'com.sau.hdfs.HdfsApplication'
+tasks.named('test') {
+    useJUnitPlatform()
 }

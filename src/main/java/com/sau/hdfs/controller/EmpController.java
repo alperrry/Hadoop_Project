@@ -20,7 +20,9 @@ public class EmpController {
     public String index(Model model) {
         return empService.findAllEmp(model);
     }
-
+    @GetMapping("favicon.ico")
+    @ResponseBody
+    public void disableFavicon() {}
     @GetMapping("{empno}")
     public String emp(@PathVariable("empno") Integer empno, Model model) {
         return empService.GetempById(empno, model);

@@ -15,13 +15,11 @@
     <div class="card shadow p-4">
         <h2 class="mb-4 text-center">Expense History</h2>
         <h4>Employee No: <span th:text="${empno}"></span></h4>
-
         <div id="loading" class="loading text-center">
             <div class="spinner-border" role="status">
                 <span class="visually-hidden">Loading...</span>
             </div>
         </div>
-
         <div id="content" style="display:none;">
             <div class="alert alert-primary mt-3">
                 <h4>Total Expense: <span id="totalExpense">-</span> ₺</h4>
@@ -39,37 +37,45 @@
                 <tbody id="expenseTableBody"></tbody>
             </table>
         </div>
-
         <div id="error" class="alert alert-danger" style="display:none;">
             <strong>Error:</strong> <span id="errorMessage"></span>
         </div>
     </div>
 </div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const empno = /*[[${empno}]]*/;
+    console.log("Employee No:", empno);
 
-<script>
-    const empno = /*[[${empno}]]*/ 0;
+    if (!empno || empno === 0 || empno === '') {
+        document.getElementById("error").style.display = "block";
+        document.getElementById("errorMessage").innerText = "Employee ID not found!";
+    } else {
+        document.getElementById("loading").style.display = "block";
+        /*]]>*/
 
-    document.getElementById("loading").style.display = "block";
+        fetch(`/expense/api/${empno}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log("API Response:", data);
+                document.getElementById("loading").style.display = "none";
 
-    fetch(`/expense/api/${empno}`)
-        .then(response => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .then(data => {
-            console.log("API Response:", data);
+                // Total expense al
+                const totalExpense = data.total_expense || 0;
+                document.getElementById("totalExpense").innerText = totalExpense.toFixed(2);
 
-            document.getElementById("loading").style.display = "none";
+                // Expenses arrayini al
+                const expenses = data.expenses || [];
 
-            document.getElementById("totalExpense").innerText =
-                data.total_expense.toFixed(2);
-
-            let html = "";
-            if (data.expenses && data.expenses.length > 0) {
-                data.expenses.forEach(exp => {
-                    html += `
+                let html = "";
+                if (expenses && expenses.length > 0) {
+                    expenses.forEach(exp => {
+                        html += `
                         <tr>
                             <td>${exp.datetime || '-'}</td>
                             <td>${exp.description || '-'}</td>
@@ -78,21 +84,22 @@
                             <td>${(exp.payment || 0).toFixed(2)} ₺</td>
                         </tr>
                     `;
-                });
-            } else {
-                html = "<tr><td colspan='5' class='text-center'>No expenses found</td></tr>";
-            }
+                    });
+                } else {
+                    html = "<tr><td colspan='5' class='text-center'>No expenses found</td></tr>";
+                }
 
-            document.getElementById("expenseTableBody").innerHTML = html;
-            document.getElementById("content").style.display = "block";
-        })
-        .catch(error => {
-            console.error("Error:", error);
-            document.getElementById("loading").style.display = "none";
-            document.getElementById("error").style.display = "block";
-            document.getElementById("errorMessage").innerText = error.message;
-        });
+                document.getElementById("expenseTableBody").innerHTML = html;
+                document.getElementById("content").style.display = "block";
+            })
+            .catch(error => {
+                console.error("Error:", error);
+                document.getElementById("loading").style.display = "none";
+                document.getElementById("error").style.display = "block";
+                document.getElementById("errorMessage").innerText = error.message;
+            });
+    }
+    /*]]>*/
 </script>
-
 </body>
 </html>
